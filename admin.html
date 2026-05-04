@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin · Bienes Raíces Colima</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { primary: '#1a3c5e', accent: '#c9a84c' } } } }</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:100; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #1a3c5e; outline-offset:-1px; }
+    #pantalla-login { display:flex; }
+    #pantalla-admin  { display:none; }
+    .status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- ═══════════════════════ LOGIN ════════════════════════════════════════ -->
+<div id="pantalla-login" class="min-h-screen items-center justify-content:center flex-col bg-primary">
+  <div class="w-full max-w-sm mx-auto bg-white rounded-2xl shadow-2xl p-8 m-4">
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+      </div>
+      <h1 class="text-xl font-bold text-gray-900">Panel de Administración</h1>
+      <p class="text-gray-500 text-sm mt-1">Bienes Raíces Colima</p>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Contraseña</label>
+        <input id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none" />
+      </div>
+      <button onclick="login()" class="w-full bg-primary hover:bg-blue-900 text-white font-bold py-3 rounded-xl transition">
+        Entrar al panel
+      </button>
+    </div>
+    <p id="login-error" class="text-red-500 text-sm text-center mt-3 hidden">Contraseña incorrecta. Inténtalo de nuevo.</p>
+    <p class="text-gray-400 text-xs text-center mt-6">La contraseña por defecto es <strong>admin2026</strong><br/>Cámbiala en el archivo admin.html</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ADMIN ════════════════════════════════════════ -->
+<div id="pantalla-admin">
+
+  <!-- Topbar -->
+  <header class="bg-primary text-white px-6 py-4 flex items-center justify-between shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center text-sm font-bold">B</div>
+      <div>
+        <h1 class="font-bold text-base leading-none">Panel de Administración</h1>
+        <p class="text-white/60 text-xs">Bienes Raíces Colima</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="index.html" target="_blank" class="text-white/70 hover:text-white text-sm flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        Ver página
+      </a>
+      <button onclick="logout()" class="bg-white/10 hover:bg-white/20 text-white text-sm px-4 py-2 rounded-lg transition">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- Stats bar -->
+  <div class="bg-white border-b border-gray-200 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap gap-6">
+      <div class="text-center">
+        <p class="text-2xl font-bold text-primary" id="stat-total">–</p>
+        <p class="text-xs text-gray-500">Total propiedades</p>
+      </div>
+      <div class="text-center">
+        <p class="text-2xl font-bold text-green-600" id="stat-disp">–</p>
+        <p class="text-xs text-gray-500">Disponibles</p>
+      </div>
+      <div class="text-center">
+        <p class="text-2xl font-bold text-red-400" id="stat-vendidas">–</p>
+        <p class="text-xs text-gray-500">Vendidas / No disp.</p>
+      </div>
+      <div class="text-center">
+        <p class="text-2xl font-bold text-blue-600" id="stat-casas">–</p>
+        <p class="text-xs text-gray-500">Casas</p>
+      </div>
+      <div class="text-center">
+        <p class="text-2xl font-bold text-emerald-600" id="stat-terrenos">–</p>
+        <p class="text-xs text-gray-500">Terrenos</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex gap-2 flex-wrap">
+      <input id="search" type="text" placeholder="🔍 Buscar por nombre o municipio..." oninput="renderTabla()"
+        class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-primary w-64" />
+      <select id="filtro-tipo-admin" onchange="renderTabla()" class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-primary">
+        <option value="">Todos los tipos</option>
+        <option value="casa">Casas</option>
+        <option value="terreno">Terrenos</option>
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="exportarJSON()" class="border border-gray-300 hover:border-primary text-gray-600 hover:text-primary font-semibold text-sm px-4 py-2 rounded-xl transition flex items-center gap-2">
+        📥 Exportar JSON
+      </button>
+      <button onclick="abrirFormulario()" class="bg-accent hover:bg-yellow-600 text-white font-bold text-sm px-5 py-2 rounded-xl transition flex items-center gap-2">
+        + Nueva propiedad
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabla de propiedades -->
+  <div class="max-w-6xl mx-auto px-4 pb-16">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b border-gray-100">
+            <tr class="text-left text-gray-500 text-xs uppercase tracking-wider">
+              <th class="px-4 py-3 w-16">Foto</th>
+              <th class="px-4 py-3">Propiedad</th>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3">Municipio</th>
+              <th class="px-4 py-3">Precio</th>
+              <th class="px-4 py-3">m²</th>
+              <th class="px-4 py-3 text-center">Estado</th>
+              <th class="px-4 py-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body" class="divide-y divide-gray-50"></tbody>
+        </table>
+      </div>
+      <div id="tabla-empty" class="hidden text-center py-16 text-gray-400">
+        <div class="text-4xl mb-2">🏠</div>
+        <p>No se encontraron propiedades</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ MODAL FORMULARIO ═════════════════════════════ -->
+<div id="modal-form" class="modal-overlay" onclick="cerrarModalSiOverlay(event)">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[92vh] overflow-y-auto">
+    <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+      <h2 id="form-titulo" class="text-lg font-bold text-gray-900">Nueva propiedad</h2>
+      <button onclick="cerrarFormulario()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+    </div>
+    <div class="p-6 space-y-5">
+      <input type="hidden" id="form-id" />
+
+      <!-- Tipo + Disponible -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Tipo *</label>
+          <select id="form-tipo" onchange="toggleCamposCasa()" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+            <option value="casa">🏠 Casa</option>
+            <option value="terreno">🌿 Terreno</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input id="form-disponible" type="checkbox" checked class="w-5 h-5 rounded accent-primary" />
+            <span class="text-sm font-medium text-gray-700">Disponible</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Título -->
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Título de la propiedad *</label>
+        <input id="form-titulo-prop" type="text" placeholder="Ej: Casa moderna en Colima Norte"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none" />
+      </div>
+
+      <!-- Precio + Metros -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Precio (MXN) *</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+            <input id="form-precio" type="number" min="0" placeholder="Ej: 1500000"
+              class="w-full border border-gray-200 rounded-xl pl-7 pr-4 py-3 text-sm focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Superficie (m²) *</label>
+          <input id="form-metros" type="number" min="0" placeholder="Ej: 180"
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Municipio + Zona -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Municipio *</label>
+          <select id="form-municipio" onchange="toggleZonaAdmin()" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+            <option value="">Selecciona municipio</option>
+          </select>
+        </div>
+        <div id="form-zona-wrapper">
+          <label class="block text-sm font-medium text-gray-600 mb-1">Zona (zona conurbada)</label>
+          <select id="form-zona" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none">
+            <option value="">Sin zona específica</option>
+            <option value="norte">Norte</option>
+            <option value="centro">Centro</option>
+            <option value="sur">Sur</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Habitaciones + Baños (solo casas) -->
+      <div id="campos-casa" class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Habitaciones</label>
+          <input id="form-habitaciones" type="number" min="0" placeholder="Ej: 3"
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Baños</label>
+          <input id="form-banos" type="number" min="0" placeholder="Ej: 2"
+            class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Descripción -->
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Descripción</label>
+        <textarea id="form-descripcion" rows="3" placeholder="Describe la propiedad: características, ubicación, ventajas..."
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none resize-none"></textarea>
+      </div>
+
+      <!-- Imagen URL -->
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">URL de la foto principal</label>
+        <input id="form-imagen" type="url" placeholder="https://... (sube tu foto a imgur.com o similar)"
+          class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none" />
+        <p class="text-xs text-gray-400 mt-1">
+          Sube tu foto gratis en <a href="https://imgur.com/upload" target="_blank" class="text-accent hover:underline">imgur.com</a> y pega el link aquí.
+        </p>
+      </div>
+
+      <!-- Vista previa imagen -->
+      <div id="preview-img-wrap" class="hidden">
+        <p class="text-xs font-medium text-gray-500 mb-2">Vista previa:</p>
+        <img id="preview-img" src="" class="w-full h-40 object-cover rounded-xl border border-gray-200" />
+      </div>
+
+      <!-- Botones -->
+      <div class="flex gap-3 pt-2">
+        <button onclick="cerrarFormulario()" class="flex-1 border border-gray-200 text-gray-600 font-semibold py-3 rounded-xl hover:bg-gray-50 transition text-sm">Cancelar</button>
+        <button onclick="guardarPropiedad()" class="flex-1 bg-primary hover:bg-blue-900 text-white font-bold py-3 rounded-xl transition text-sm">Guardar propiedad</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ MODAL CONFIRMAR DELETE ════════════════════════ -->
+<div id="modal-delete" class="modal-overlay">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 text-center">
+    <div class="text-4xl mb-3">🗑️</div>
+    <h3 class="font-bold text-gray-900 text-lg mb-2">¿Eliminar propiedad?</h3>
+    <p class="text-gray-500 text-sm mb-6" id="delete-nombre">Esta acción no se puede deshacer.</p>
+    <div class="flex gap-3">
+      <button onclick="cerrarModalDelete()" class="flex-1 border border-gray-200 text-gray-600 font-semibold py-2.5 rounded-xl hover:bg-gray-50 transition text-sm">Cancelar</button>
+      <button onclick="confirmarEliminar()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-2.5 rounded-xl transition text-sm">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script src="properties.js"></script>
+<script>
+// ── CONTRASEÑA ───────────────────────────────────────────────────────────
+// Cambia "admin2026" por tu contraseña personal
+const PASSWORD = 'Mgutierrez7';
+
+// ── AUTH ─────────────────────────────────────────────────────────────────
+function login() {
+  const val = document.getElementById('login-pass').value;
+  if (val === PASSWORD) {
+    sessionStorage.setItem('br_auth', '1');
+    document.getElementById('pantalla-login').style.display = 'none';
+    document.getElementById('pantalla-admin').style.display = 'block';
+    init();
+  } else {
+    document.getElementById('login-error').classList.remove('hidden');
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-pass').focus();
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('br_auth');
+  location.reload();
+}
+
+// Verificar sesión al cargar
+if (sessionStorage.getItem('br_auth') === '1') {
+  document.getElementById('pantalla-login').style.display = 'none';
+  document.getElementById('pantalla-admin').style.display = 'block';
+}
+
+// ── STORAGE ──────────────────────────────────────────────────────────────
+const KEY = 'br_propiedades';
+
+function cargar() {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) { const d = JSON.parse(s); if (d.length) return d; }
+  } catch(e) {}
+  // Primera vez: clonar datos por defecto al localStorage
+  const clone = JSON.parse(JSON.stringify(PROPIEDADES_DEFAULT));
+  guardarTodo(clone);
+  return clone;
+}
+
+function guardarTodo(props) {
+  localStorage.setItem(KEY, JSON.stringify(props));
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+const MUNS_CONURBADOS = ['colima', 'villa_de_alvarez'];
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString('es-MX'); }
+
+function labelMun(val) {
+  return MUNICIPIOS_COLIMA.find(m => m.value === val)?.label || val;
+}
+
+function nextId(props) {
+  return props.length ? Math.max(...props.map(p => p.id)) + 1 : 1;
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────
+function actualizarStats(props) {
+  document.getElementById('stat-total').textContent   = props.length;
+  document.getElementById('stat-disp').textContent    = props.filter(p => p.disponible).length;
+  document.getElementById('stat-vendidas').textContent= props.filter(p => !p.disponible).length;
+  document.getElementById('stat-casas').textContent   = props.filter(p => p.tipo === 'casa').length;
+  document.getElementById('stat-terrenos').textContent= props.filter(p => p.tipo === 'terreno').length;
+}
+
+// ── TABLA ─────────────────────────────────────────────────────────────────
+function renderTabla() {
+  const props    = cargar();
+  const query    = document.getElementById('search')?.value.toLowerCase() || '';
+  const tipoFil  = document.getElementById('filtro-tipo-admin')?.value || '';
+  const tbody    = document.getElementById('tabla-body');
+  const empty    = document.getElementById('tabla-empty');
+
+  actualizarStats(props);
+
+  let lista = props.filter(p => {
+    if (tipoFil && p.tipo !== tipoFil) return false;
+    if (query && !p.titulo.toLowerCase().includes(query) && !labelMun(p.municipio).toLowerCase().includes(query)) return false;
+    return true;
+  });
+
+  if (lista.length === 0) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = lista.map(p => {
+    const tipoBadge = p.tipo === 'casa'
+      ? 'bg-blue-100 text-blue-700'
+      : 'bg-emerald-100 text-emerald-700';
+    const zona = p.zona ? ` · ${p.zona}` : '';
+    const disp = p.disponible
+      ? `<span class="flex items-center gap-1.5"><span class="status-dot bg-green-400"></span><span class="text-green-700 text-xs font-medium">Disponible</span></span>`
+      : `<span class="flex items-center gap-1.5"><span class="status-dot bg-red-400"></span><span class="text-red-600 text-xs font-medium">No disp.</span></span>`;
+    const img = p.imagen || 'https://via.placeholder.com/80x60?text=Sin+foto';
+    return `
+    <tr class="hover:bg-gray-50 transition">
+      <td class="px-4 py-3">
+        <img src="${img}" class="w-14 h-10 object-cover rounded-lg" onerror="this.src='https://via.placeholder.com/80x60?text=Sin+foto'" />
+      </td>
+      <td class="px-4 py-3">
+        <p class="font-semibold text-gray-900 text-sm">${p.titulo}</p>
+        <p class="text-gray-400 text-xs">${p.metros} m²${p.habitaciones ? ' · ' + p.habitaciones + ' hab' : ''}</p>
+      </td>
+      <td class="px-4 py-3">
+        <span class="text-xs font-semibold px-2 py-1 rounded-full ${tipoBadge}">${p.tipo === 'casa' ? 'Casa' : 'Terreno'}</span>
+      </td>
+      <td class="px-4 py-3 text-sm text-gray-600">${labelMun(p.municipio)}${zona}</td>
+      <td class="px-4 py-3 font-bold text-primary text-sm">${fmt(p.precio)}</td>
+      <td class="px-4 py-3 text-sm text-gray-600">${p.metros}</td>
+      <td class="px-4 py-3 text-center">
+        <button onclick="toggleDisponible(${p.id})" title="Click para cambiar estado">${disp}</button>
+      </td>
+      <td class="px-4 py-3 text-right">
+        <div class="flex items-center justify-end gap-2">
+          <button onclick="editarPropiedad(${p.id})"
+            class="border border-gray-200 text-gray-600 hover:border-primary hover:text-primary text-xs font-medium px-3 py-1.5 rounded-lg transition">
+            ✏️ Editar
+          </button>
+          <button onclick="pedirEliminar(${p.id}, '${p.titulo.replace(/'/g,"\\'")}' )"
+            class="border border-gray-200 text-gray-600 hover:border-red-400 hover:text-red-500 text-xs font-medium px-3 py-1.5 rounded-lg transition">
+            🗑️
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── TOGGLE DISPONIBLE ─────────────────────────────────────────────────────
+function toggleDisponible(id) {
+  const props = cargar();
+  const idx = props.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  props[idx].disponible = !props[idx].disponible;
+  guardarTodo(props);
+  renderTabla();
+}
+
+// ── FORMULARIO ────────────────────────────────────────────────────────────
+function abrirFormulario(p = null) {
+  document.getElementById('form-titulo').textContent = p ? 'Editar propiedad' : 'Nueva propiedad';
+  document.getElementById('form-id').value           = p ? p.id : '';
+  document.getElementById('form-tipo').value         = p ? p.tipo : 'casa';
+  document.getElementById('form-disponible').checked = p ? p.disponible : true;
+  document.getElementById('form-titulo-prop').value  = p ? p.titulo : '';
+  document.getElementById('form-precio').value       = p ? p.precio : '';
+  document.getElementById('form-metros').value       = p ? p.metros : '';
+  document.getElementById('form-municipio').value    = p ? p.municipio : '';
+  document.getElementById('form-zona').value         = p ? (p.zona || '') : '';
+  document.getElementById('form-habitaciones').value = p ? (p.habitaciones || '') : '';
+  document.getElementById('form-banos').value        = p ? (p.banos || '') : '';
+  document.getElementById('form-descripcion').value  = p ? p.descripcion : '';
+  document.getElementById('form-imagen').value       = p ? p.imagen : '';
+
+  toggleCamposCasa();
+  toggleZonaAdmin();
+  actualizarPreviewImg();
+
+  document.getElementById('modal-form').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function editarPropiedad(id) {
+  const p = cargar().find(p => p.id === id);
+  if (p) abrirFormulario(p);
+}
+
+function cerrarFormulario() {
+  document.getElementById('modal-form').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function cerrarModalSiOverlay(e) {
+  if (e.target === document.getElementById('modal-form')) cerrarFormulario();
+}
+
+function toggleCamposCasa() {
+  const esCasa = document.getElementById('form-tipo').value === 'casa';
+  document.getElementById('campos-casa').style.display = esCasa ? '' : 'none';
+}
+
+function toggleZonaAdmin() {
+  const mun = document.getElementById('form-municipio').value;
+  const wrap = document.getElementById('form-zona-wrapper');
+  wrap.style.display = MUNS_CONURBADOS.includes(mun) ? '' : 'none';
+  if (!MUNS_CONURBADOS.includes(mun)) document.getElementById('form-zona').value = '';
+}
+
+function actualizarPreviewImg() {
+  const url = document.getElementById('form-imagen').value.trim();
+  const wrap = document.getElementById('preview-img-wrap');
+  const img  = document.getElementById('preview-img');
+  if (url) { wrap.classList.remove('hidden'); img.src = url; }
+  else { wrap.classList.add('hidden'); }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('form-imagen')?.addEventListener('input', actualizarPreviewImg);
+});
+
+// ── GUARDAR ───────────────────────────────────────────────────────────────
+function guardarPropiedad() {
+  const id      = document.getElementById('form-id').value;
+  const tipo    = document.getElementById('form-tipo').value;
+  const titulo  = document.getElementById('form-titulo-prop').value.trim();
+  const precio  = parseFloat(document.getElementById('form-precio').value);
+  const metros  = parseFloat(document.getElementById('form-metros').value);
+  const municipio = document.getElementById('form-municipio').value;
+
+  if (!titulo || !precio || !metros || !municipio) {
+    alert('Por favor completa los campos obligatorios: título, precio, m² y municipio.');
+    return;
+  }
+
+  const props = cargar();
+  const nueva = {
+    id:           id ? parseInt(id) : nextId(props),
+    tipo,
+    titulo,
+    precio,
+    municipio,
+    zona:         document.getElementById('form-zona').value || null,
+    metros,
+    habitaciones: tipo === 'casa' ? (parseInt(document.getElementById('form-habitaciones').value) || null) : null,
+    banos:        tipo === 'casa' ? (parseInt(document.getElementById('form-banos').value) || null) : null,
+    descripcion:  document.getElementById('form-descripcion').value.trim(),
+    imagen:       document.getElementById('form-imagen').value.trim() || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80',
+    disponible:   document.getElementById('form-disponible').checked
+  };
+
+  if (id) {
+    const idx = props.findIndex(p => p.id === parseInt(id));
+    if (idx !== -1) props[idx] = nueva;
+  } else {
+    props.push(nueva);
+  }
+
+  guardarTodo(props);
+  cerrarFormulario();
+  renderTabla();
+}
+
+// ── ELIMINAR ──────────────────────────────────────────────────────────────
+let idPendienteEliminar = null;
+
+function pedirEliminar(id, nombre) {
+  idPendienteEliminar = id;
+  document.getElementById('delete-nombre').textContent = `"${nombre}"`;
+  document.getElementById('modal-delete').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarModalDelete() {
+  idPendienteEliminar = null;
+  document.getElementById('modal-delete').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function confirmarEliminar() {
+  if (!idPendienteEliminar) return;
+  const props = cargar().filter(p => p.id !== idPendienteEliminar);
+  guardarTodo(props);
+  cerrarModalDelete();
+  renderTabla();
+}
+
+// ── EXPORTAR JSON ─────────────────────────────────────────────────────────
+function exportarJSON() {
+  const props = cargar();
+  const contenido = `const PROPIEDADES_DEFAULT = ${JSON.stringify(props, null, 2)};\n`;
+  const blob = new Blob([contenido], { type: 'text/javascript' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'properties.js';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── POBLAR SELECTS ────────────────────────────────────────────────────────
+function poblarMunicipios() {
+  const sel = document.getElementById('form-municipio');
+  MUNICIPIOS_COLIMA.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.value;
+    opt.textContent = m.label;
+    sel.appendChild(opt);
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+function init() {
+  poblarMunicipios();
+  renderTabla();
+  // Activar preview de imagen en tiempo real
+  setTimeout(() => {
+    document.getElementById('form-imagen')?.addEventListener('input', actualizarPreviewImg);
+  }, 100);
+}
+
+// Auto-init si ya hay sesión
+if (sessionStorage.getItem('br_auth') === '1') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+}
+</script>
+</body>
+</html>

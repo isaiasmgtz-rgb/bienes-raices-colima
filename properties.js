@@ -1,0 +1,130 @@
+// Municipios con sub-zonas (zona conurbada)
+const MUNICIPIOS_CONURBADOS = ["colima", "villa_de_alvarez"];
+
+const MUNICIPIOS_COLIMA = [
+  { value: "armeria",         label: "Armería" },
+  { value: "colima",          label: "Colima" },
+  { value: "comala",          label: "Comala" },
+  { value: "coquimatlan",     label: "Coquimatlán" },
+  { value: "cuauhtemoc",      label: "Cuauhtémoc" },
+  { value: "ixtlahuacan",     label: "Ixtlahuacán" },
+  { value: "manzanillo",      label: "Manzanillo" },
+  { value: "minatitlan",      label: "Minatitlán" },
+  { value: "tecoman",         label: "Tecomán" },
+  { value: "villa_de_alvarez",label: "Villa de Álvarez" },
+];
+
+const PROPIEDADES_DEFAULT = [
+  {
+    id: 1,
+    tipo: "casa",
+    titulo: "Casa moderna en Colima Norte",
+    precio: 1850000,
+    municipio: "colima",
+    zona: "norte",
+    metros: 180,
+    habitaciones: 3,
+    banos: 2,
+    descripcion: "Casa con jardín, cochera doble, cocina integral y acabados de primera. Fraccionamiento con vigilancia 24hrs.",
+    imagen: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80",
+    disponible: true
+  },
+  {
+    id: 2,
+    tipo: "casa",
+    titulo: "Residencia con alberca en Villa de Álvarez Sur",
+    precio: 3200000,
+    municipio: "villa_de_alvarez",
+    zona: "sur",
+    metros: 280,
+    habitaciones: 4,
+    banos: 3,
+    descripcion: "Residencia con alberca privada, área de BBQ, cuarto de servicio y jardín amplio. Ideal para familia.",
+    imagen: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80",
+    disponible: true
+  },
+  {
+    id: 3,
+    tipo: "terreno",
+    titulo: "Terreno plano en Colima Centro",
+    precio: 650000,
+    municipio: "colima",
+    zona: "centro",
+    metros: 300,
+    habitaciones: null,
+    banos: null,
+    descripcion: "Terreno escriturado, servicios completos al frente (agua, drenaje, luz). Uso de suelo mixto, ideal para construir.",
+    imagen: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80",
+    disponible: true
+  },
+  {
+    id: 4,
+    tipo: "terreno",
+    titulo: "Terreno con vista al mar en Manzanillo",
+    precio: 920000,
+    municipio: "manzanillo",
+    zona: null,
+    metros: 400,
+    habitaciones: null,
+    banos: null,
+    descripcion: "Terreno con excelente vista, acceso pavimentado, todos los servicios. Zona turística de alto valor.",
+    imagen: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",
+    disponible: true
+  },
+  {
+    id: 5,
+    tipo: "casa",
+    titulo: "Casa céntrica lista para habitar en Tecomán",
+    precio: 980000,
+    municipio: "tecoman",
+    zona: null,
+    metros: 130,
+    habitaciones: 3,
+    banos: 2,
+    descripcion: "Casa remodelada a 5 minutos del centro de Tecomán. Cerca de escuelas, hospitales y comercios.",
+    imagen: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80",
+    disponible: true
+  },
+  {
+    id: 6,
+    tipo: "casa",
+    titulo: "Casa en fraccionamiento Villa de Álvarez Norte",
+    precio: 1650000,
+    municipio: "villa_de_alvarez",
+    zona: "norte",
+    metros: 160,
+    habitaciones: 3,
+    banos: 2,
+    descripcion: "Fraccionamiento privado con vigilancia, áreas verdes y parque infantil. Acabados modernos.",
+    imagen: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80",
+    disponible: false
+  },
+  {
+    id: 7,
+    tipo: "terreno",
+    titulo: "Terreno habitacional en Comala",
+    precio: 380000,
+    municipio: "comala",
+    zona: null,
+    metros: 250,
+    habitaciones: null,
+    banos: null,
+    descripcion: "Terreno en zona tranquila de Comala, pueblo mágico. Clima privilegiado, servicios básicos disponibles.",
+    imagen: "https://images.unsplash.com/photo-1597773150796-e5c14ebecbf5?w=600&q=80",
+    disponible: true
+  },
+  {
+    id: 8,
+    tipo: "casa",
+    titulo: "Casa de campo en Cuauhtémoc",
+    precio: 1250000,
+    municipio: "cuauhtemoc",
+    zona: null,
+    metros: 200,
+    habitaciones: 3,
+    banos: 2,
+    descripcion: "Casa amplia con terreno adicional de 500m², ideal para huerto o área de animales. Tranquilidad total.",
+    imagen: "https://images.unsplash.com/photo-1572120360610-d971b2de6d11?w=600&q=80",
+    disponible: true
+  }
+];

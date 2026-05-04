@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienes Raíces Colima | Encuentra tu propiedad ideal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { primary: '#1a3c5e', accent: '#c9a84c' } } } }</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .card-hover { transition: transform .2s ease, box-shadow .2s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,.12); }
+    .hero-bg { background: linear-gradient(135deg, #1a3c5e 0%, #0d2035 60%, #1a3c5e 100%); }
+    .badge { display:inline-block; padding:2px 10px; border-radius:9999px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+    .filter-active { background-color:#1a3c5e !important; color:white !important; border-color:#1a3c5e !important; }
+    .whatsapp-float { position:fixed; bottom:24px; right:24px; z-index:999; background:#25D366; border-radius:50%; width:60px; height:60px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 20px rgba(37,211,102,.5); transition:transform .2s; }
+    .whatsapp-float:hover { transform:scale(1.1); }
+    .tag { background:#f0f4f8; color:#4a6fa5; border-radius:4px; padding:2px 8px; font-size:12px; }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:1000; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    details summary { cursor:pointer; }
+    details summary::-webkit-details-marker { display:none; }
+    .infonav-result { display:none; }
+    .infonav-result.visible { display:block; }
+    .sugerencia-label { background: linear-gradient(90deg,#c9a84c,#e8c56a); }
+    input:focus, select:focus { outline: 2px solid #1a3c5e; outline-offset: -1px; }
+    #zona-wrapper { display:none; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section class="hero-bg py-14 px-4 text-white relative overflow-hidden">
+  <div class="absolute inset-0 opacity-5">
+    <svg width="100%" height="100%"><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="white" stroke-width="1"/></pattern><rect width="100%" height="100%" fill="url(#g)"/></svg>
+  </div>
+  <div class="max-w-4xl mx-auto text-center relative z-10">
+    <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1 text-sm mb-4">
+      <span class="w-2 h-2 bg-accent rounded-full"></span>
+      Agente certificado · Colima, México
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold mb-3 leading-tight">
+      Encuentra la propiedad<br/><span class="text-accent">perfecta para ti</span>
+    </h1>
+    <p class="text-white/70 text-lg mb-8 max-w-xl mx-auto">Casas y terrenos en todo el estado de Colima. Filtra por municipio, presupuesto y tipo de propiedad.</p>
+
+    <!-- Buscador rápido hero -->
+    <div class="bg-white rounded-2xl p-3 flex flex-wrap gap-2 max-w-2xl mx-auto shadow-xl">
+      <select id="hero-tipo" class="flex-1 min-w-[110px] border border-gray-200 rounded-xl px-3 py-3 text-gray-700 text-sm focus:outline-none">
+        <option value="">Tipo</option>
+        <option value="casa">🏠 Casa</option>
+        <option value="terreno">🌿 Terreno</option>
+      </select>
+      <select id="hero-municipio" class="flex-1 min-w-[150px] border border-gray-200 rounded-xl px-3 py-3 text-gray-700 text-sm focus:outline-none">
+        <option value="">📍 Municipio</option>
+      </select>
+      <select id="hero-precio" class="flex-1 min-w-[150px] border border-gray-200 rounded-xl px-3 py-3 text-gray-700 text-sm focus:outline-none">
+        <option value="">💰 Presupuesto</option>
+        <option value="500000">Hasta $500,000</option>
+        <option value="1000000">Hasta $1,000,000</option>
+        <option value="2000000">Hasta $2,000,000</option>
+        <option value="3500000">Hasta $3,500,000</option>
+        <option value="9999999">Sin límite</option>
+      </select>
+      <button onclick="buscarDesdeHero()" class="bg-accent hover:bg-yellow-600 text-white font-semibold px-6 py-3 rounded-xl transition text-sm">Buscar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FILTROS ════════════════════════════ -->
+<section class="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-2 items-center">
+    <span class="text-sm font-semibold text-gray-400 hidden md:block">Filtrar:</span>
+
+    <!-- Tipo pills -->
+    <div class="flex gap-2">
+      <button onclick="setTipo('')"        id="btn-todos"    class="filter-btn-tipo border border-gray-200 rounded-full px-4 py-1.5 text-sm transition filter-active">Todos</button>
+      <button onclick="setTipo('casa')"    id="btn-casa"     class="filter-btn-tipo border border-gray-200 rounded-full px-4 py-1.5 text-sm transition">🏠 Casas</button>
+      <button onclick="setTipo('terreno')" id="btn-terreno"  class="filter-btn-tipo border border-gray-200 rounded-full px-4 py-1.5 text-sm transition">🌿 Terrenos</button>
+    </div>
+
+    <div class="w-px h-5 bg-gray-200 hidden md:block"></div>
+
+    <!-- Municipio -->
+    <select id="filtro-municipio" onchange="onMunicipioChange()" class="border border-gray-200 rounded-full px-4 py-1.5 text-sm focus:outline-none">
+      <option value="">📍 Todos los municipios</option>
+    </select>
+
+    <!-- Zona (solo zona conurbada) -->
+    <div id="zona-wrapper">
+      <select id="filtro-zona" onchange="aplicarFiltros()" class="border border-gray-200 rounded-full px-4 py-1.5 text-sm focus:outline-none">
+        <option value="">🗺 Toda la zona</option>
+        <option value="norte">Norte</option>
+        <option value="centro">Centro</option>
+        <option value="sur">Sur</option>
+      </select>
+    </div>
+
+    <!-- Precio -->
+    <select id="filtro-precio" onchange="aplicarFiltros()" class="border border-gray-200 rounded-full px-4 py-1.5 text-sm focus:outline-none">
+      <option value="">💰 Cualquier precio</option>
+      <option value="500000">Hasta $500,000</option>
+      <option value="1000000">Hasta $1,000,000</option>
+      <option value="2000000">Hasta $2,000,000</option>
+      <option value="3500000">Hasta $3,500,000</option>
+    </select>
+
+    <div class="ml-auto text-sm text-gray-400 font-medium" id="contador">Cargando...</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ PROPIEDADES ════════════════════════ -->
+<main class="max-w-6xl mx-auto px-4 py-10">
+  <div id="grid-propiedades" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+  <!-- Sin resultados -->
+  <div id="no-results" class="hidden text-center py-12">
+    <div class="text-6xl mb-4">🔍</div>
+    <h3 class="text-xl font-bold text-gray-700 mb-2">Por el momento no contamos con una propiedad con las características que buscas</h3>
+    <p class="text-gray-400 mb-8">Pero tenemos estas opciones que se acercan a tus necesidades:</p>
+    <div id="grid-similares" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left mb-10"></div>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center mt-4">
+      <a id="wa-sin-resultado" href="#" target="_blank" class="bg-[#25D366] hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.525 5.848L.057 23.5l5.806-1.524A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.213-3.718.976.992-3.63-.233-.373A9.818 9.818 0 1112 21.818z"/></svg>
+        Escribirme por WhatsApp
+      </a>
+      <button onclick="abrirModal('modal-cita')" class="border border-primary text-primary font-semibold px-6 py-3 rounded-xl hover:bg-primary hover:text-white transition">
+        📅 Agendar una cita
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════════════════════════ INFONAVIT ══════════════════════════ -->
+<section id="infonavit" class="bg-white border-t border-gray-100 py-14 px-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="inline-block bg-blue-50 text-primary text-xs font-bold px-4 py-1 rounded-full mb-3 uppercase tracking-widest">Herramienta gratuita</span>
+      <h2 class="text-3xl font-bold text-gray-900 mb-2">¿Tienes Infonavit? Calcula tu crédito</h2>
+      <p class="text-gray-500 max-w-xl mx-auto">Ingresa tus datos para estimar cuánto puedes pedir prestado y qué propiedades puedes adquirir hoy.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Formulario -->
+      <div class="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+        <h3 class="font-bold text-gray-800 mb-5 flex items-center gap-2">
+          <span class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold">1</span>
+          Ingresa tus datos
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-600 mb-1">Salario mensual neto <span class="text-gray-400">(lo que recibes en mano)</span></label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-medium">$</span>
+              <input id="infonav-salario" type="number" min="1000" placeholder="Ej: 12,000" class="w-full border border-gray-200 rounded-xl pl-7 pr-4 py-3 text-gray-800 focus:outline-none focus:border-primary" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-600 mb-1">Semanas cotizadas al Infonavit
+              <a href="https://micuenta.infonavit.org.mx/" target="_blank" class="text-accent hover:underline text-xs ml-1">¿No las sabes? Consulta aquí →</a>
+            </label>
+            <input id="infonav-semanas" type="number" min="0" placeholder="Ej: 200" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:border-primary" />
+            <p class="text-xs text-gray-400 mt-1">Necesitas al menos 116 semanas (≈2.3 años) para tener derecho a crédito.</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-600 mb-1">Tu edad</label>
+            <input id="infonav-edad" type="number" min="18" max="64" placeholder="Ej: 32" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:border-primary" />
+          </div>
+          <button onclick="calcularInfonavit()" class="w-full bg-primary hover:bg-blue-900 text-white font-bold py-3.5 rounded-xl transition text-base mt-2">
+            Calcular mi capacidad de crédito →
+          </button>
+        </div>
+        <p class="text-xs text-gray-400 mt-4 text-center">* Estimación informativa. Los montos reales los determina Infonavit según tu expediente.</p>
+      </div>
+
+      <!-- Resultados -->
+      <div id="infonav-resultado" class="infonav-result">
+        <!-- Se llena con JS -->
+      </div>
+      <!-- Placeholder cuando aún no calculan -->
+      <div id="infonav-placeholder" class="flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border border-blue-100">
+        <div class="text-6xl mb-4">🏡</div>
+        <p class="text-gray-500 font-medium">Llena tus datos y descubre qué propiedades puedes adquirir con tu crédito Infonavit</p>
+      </div>
+    </div>
+
+    <!-- Documentos necesarios (siempre visible, colapsable) -->
+    <details class="mt-8 bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden">
+      <summary class="flex items-center justify-between p-5 font-semibold text-gray-800 hover:bg-gray-100 transition select-none">
+        <span class="flex items-center gap-2">📋 Documentos necesarios para tramitar tu crédito Infonavit</span>
+        <span class="text-gray-400 text-sm">Ver lista completa ▼</span>
+      </summary>
+      <div class="p-5 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Identificación oficial vigente (INE/Pasaporte)</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">CURP (actualizada)</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Acta de nacimiento original</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">RFC con homoclave</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Comprobante de domicilio (máx. 3 meses)</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Últimos 2 recibos de nómina</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Carta patronal con antigüedad laboral</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Estado de cuenta Infonavit (subcuenta de vivienda)</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Acta de matrimonio (si aplica)</span></div>
+        <div class="flex items-start gap-2"><span class="text-green-500 mt-0.5">✓</span><span class="text-sm text-gray-600">Actas de nacimiento de hijos (si aplica)</span></div>
+      </div>
+      <div class="px-5 pb-5">
+        <p class="text-sm font-semibold text-gray-700 mb-2">Pasos para tramitar tu crédito:</p>
+        <ol class="space-y-1.5 text-sm text-gray-600">
+          <li class="flex gap-2"><span class="font-bold text-primary">1.</span> Solicita tu precalificación en <strong>Mi Cuenta Infonavit</strong> (app o web)</li>
+          <li class="flex gap-2"><span class="font-bold text-primary">2.</span> Selecciona el tipo de crédito (compra de casa existente, terreno, etc.)</li>
+          <li class="flex gap-2"><span class="font-bold text-primary">3.</span> Elige la propiedad y notifica a tu agente inmobiliario</li>
+          <li class="flex gap-2"><span class="font-bold text-primary">4.</span> Solicita el avalúo de la propiedad ante Infonavit</li>
+          <li class="flex gap-2"><span class="font-bold text-primary">5.</span> Formalización del crédito ante Notario Público</li>
+          <li class="flex gap-2"><span class="font-bold text-primary">6.</span> ¡Recibe las llaves de tu nueva propiedad! 🎉</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ AGENDAR CITA ══════════════════════ -->
+<section class="bg-primary text-white py-14 px-4">
+  <div class="max-w-3xl mx-auto text-center">
+    <h2 class="text-3xl font-bold mb-3">¿Listo para dar el siguiente paso?</h2>
+    <p class="text-white/70 mb-8 text-lg">Agenda una cita y te acompaño en todo el proceso, desde la visita hasta las escrituras.</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <button onclick="abrirModal('modal-cita')" class="bg-accent hover:bg-yellow-600 text-white font-bold px-8 py-4 rounded-xl transition text-lg flex items-center justify-center gap-2">
+        📅 Agendar mi cita
+      </button>
+      <a id="wa-cta-principal" href="#" target="_blank" class="border-2 border-white/40 hover:border-white text-white font-semibold px-8 py-4 rounded-xl transition flex items-center justify-center gap-2">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.525 5.848L.057 23.5l5.806-1.524A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.213-3.718.976.992-3.63-.233-.373A9.818 9.818 0 1112 21.818z"/></svg>
+        Escribir por WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FOOTER ════════════════════════════ -->
+<footer class="bg-gray-900 text-white py-8 px-4 text-center">
+  <p class="text-gray-400 text-sm">© 2026 · Agente de Bienes Raíces · Colima, México</p>
+  <p class="text-gray-600 text-xs mt-1">Precios en MXN · Sujetos a disponibilidad y cambio sin previo aviso</p>
+  <a href="admin.html" class="text-gray-700 hover:text-gray-500 text-xs mt-3 inline-block transition">Panel de administración</a>
+</footer>
+
+<!-- ═══════════════════════════════ WHATSAPP FLOTANTE ═════════════════ -->
+<a id="whatsapp-float" href="#" target="_blank" class="whatsapp-float" title="Contactar por WhatsApp">
+  <svg width="28" height="28" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.525 5.848L.057 23.5l5.806-1.524A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.213-3.718.976.992-3.63-.233-.373A9.818 9.818 0 1112 21.818z"/></svg>
+</a>
+
+<!-- ═══════════════════════════════ MODAL CITA ════════════════════════ -->
+<div id="modal-cita" class="modal-overlay" onclick="cerrarModalSiOverlay(event, 'modal-cita')">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 relative max-h-[90vh] overflow-y-auto">
+    <button onclick="cerrarModal('modal-cita')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+    <h3 class="text-xl font-bold text-gray-900 mb-1">📅 Agendar una cita</h3>
+    <p class="text-gray-500 text-sm mb-5">Completa el formulario y te contactaré por WhatsApp para confirmar.</p>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Tu nombre completo *</label>
+        <input id="cita-nombre" type="text" placeholder="Ej: María López" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Tu número de WhatsApp *</label>
+        <input id="cita-tel" type="tel" placeholder="Ej: 312 123 4567" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Fecha preferida *</label>
+          <input id="cita-fecha" type="date" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1">Hora preferida *</label>
+          <select id="cita-hora" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary">
+            <option value="">Selecciona</option>
+            <option>9:00 am</option><option>10:00 am</option><option>11:00 am</option>
+            <option>12:00 pm</option><option>1:00 pm</option><option>3:00 pm</option>
+            <option>4:00 pm</option><option>5:00 pm</option><option>6:00 pm</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Propiedad de interés</label>
+        <select id="cita-propiedad" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary">
+          <option value="asesoría general">Asesoría general (no tengo una en particular)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">Comentarios adicionales</label>
+        <textarea id="cita-comentarios" rows="2" placeholder="Cualquier detalle que quieras agregar..." class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none"></textarea>
+      </div>
+      <button onclick="enviarCita()" class="w-full bg-[#25D366] hover:bg-green-600 text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-base">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.525 5.848L.057 23.5l5.806-1.524A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.213-3.718.976.992-3.63-.233-.373A9.818 9.818 0 1112 21.818z"/></svg>
+        Confirmar cita por WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="properties.js"></script>
+<script>
+// ── CONFIGURACIÓN ───────────────────────────────────────────────────────
+const CONFIG = {
+  agente: "Tu Nombre",           // ← cambia esto
+  whatsapp: "523121181214",
+  ciudad: "Colima"
+};
+
+// ── STORAGE ─────────────────────────────────────────────────────────────
+function getPropiedades() {
+  try {
+    const s = localStorage.getItem('br_propiedades');
+    if (s) { const d = JSON.parse(s); if (d.length) return d; }
+  } catch(e) {}
+  return PROPIEDADES_DEFAULT;
+}
+
+// ── ESTADO ──────────────────────────────────────────────────────────────
+let estado = { tipo: '', municipio: '', zona: '', precio: '' };
+
+// ── WHATSAPP UTILS ───────────────────────────────────────────────────────
+function waLink(msg) { return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`; }
+
+function initWALinks() {
+  const msg = `Hola ${CONFIG.agente}, vi tu página de propiedades y me gustaría más información.`;
+  document.getElementById('whatsapp-float').href = waLink(msg);
+  document.getElementById('wa-cta-principal').href = waLink(msg);
+  document.getElementById('wa-sin-resultado').href = waLink('Hola, no encontré la propiedad que busco en tu página. ¿Puedes ayudarme?');
+}
+
+// ── MUNICIPIOS ───────────────────────────────────────────────────────────
+function poblarSelectMunicipios() {
+  const selects = ['hero-municipio', 'filtro-municipio'];
+  selects.forEach(id => {
+    const sel = document.getElementById(id);
+    MUNICIPIOS_COLIMA.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.value;
+      opt.textContent = m.label;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function onMunicipioChange() {
+  const mun = document.getElementById('filtro-municipio').value;
+  const wrapper = document.getElementById('zona-wrapper');
+  if (MUNICIPIOS_CONURBADOS.includes(mun)) {
+    wrapper.style.display = 'block';
+  } else {
+    wrapper.style.display = 'none';
+    document.getElementById('filtro-zona').value = '';
+    estado.zona = '';
+  }
+  aplicarFiltros();
+}
+
+// ── FILTROS ──────────────────────────────────────────────────────────────
+function setTipo(val) {
+  estado.tipo = val;
+  document.querySelectorAll('.filter-btn-tipo').forEach(b => b.classList.remove('filter-active'));
+  const map = { '': 'btn-todos', 'casa': 'btn-casa', 'terreno': 'btn-terreno' };
+  document.getElementById(map[val] || 'btn-todos')?.classList.add('filter-active');
+  aplicarFiltros();
+}
+
+function aplicarFiltros() {
+  estado.municipio = document.getElementById('filtro-municipio').value;
+  estado.zona      = document.getElementById('filtro-zona').value;
+  estado.precio    = document.getElementById('filtro-precio').value;
+  renderizar();
+}
+
+function filtrar(props, f) {
+  return props.filter(p => {
+    if (f.tipo      && p.tipo      !== f.tipo)          return false;
+    if (f.municipio && p.municipio !== f.municipio)      return false;
+    if (f.zona      && p.zona      !== f.zona)           return false;
+    if (f.precio    && p.precio    >  parseInt(f.precio)) return false;
+    return true;
+  });
+}
+
+// ── SMART SUGGESTIONS ────────────────────────────────────────────────────
+function similares(f, todas) {
+  return todas
+    .filter(p => p.disponible)
+    .map(p => {
+      let s = 0;
+      if (f.tipo && p.tipo === f.tipo) s += 3;
+      if (f.municipio && p.municipio === f.municipio) s += 2;
+      if (f.precio) {
+        const max = parseInt(f.precio), d = Math.abs(p.precio - max) / max;
+        s += d < .3 ? 2 : d < .6 ? 1 : 0;
+      }
+      return { ...p, _score: s };
+    })
+    .filter(p => p._score > 0)
+    .sort((a, b) => b._score - a._score)
+    .slice(0, 3);
+}
+
+// ── FORMATEO ─────────────────────────────────────────────────────────────
+function fmt(n) { return '$' + Math.round(n).toLocaleString('es-MX'); }
+
+function labelMunicipio(val) {
+  return MUNICIPIOS_COLIMA.find(m => m.value === val)?.label || val;
+}
+
+// ── TARJETA ──────────────────────────────────────────────────────────────
+function tarjeta(p, sugerida = false) {
+  const waMsg = `Hola ${CONFIG.agente}, me interesa la propiedad "${p.titulo}". ¿Está disponible?`;
+  const tipoBadge = p.tipo === 'casa'
+    ? 'bg-blue-100 text-blue-800'
+    : 'bg-emerald-100 text-emerald-800';
+  const tipoLabel = p.tipo === 'casa' ? '🏠 Casa' : '🌿 Terreno';
+  const zonaTxt = p.zona ? ` · ${p.zona.charAt(0).toUpperCase() + p.zona.slice(1)}` : '';
+  const habTxt = p.habitaciones
+    ? `<span class="tag">${p.habitaciones} hab · ${p.banos} baños</span>`
+    : '';
+  const sugeridaBanner = sugerida
+    ? `<div class="sugerencia-label text-white text-xs font-bold text-center py-1 px-3">✨ Opción similar</div>`
+    : '';
+  return `
+  <div class="card-hover bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm flex flex-col ${!p.disponible ? 'opacity-60' : ''}">
+    ${sugeridaBanner}
+    <div class="relative overflow-hidden h-48">
+      <img src="${p.imagen}" alt="${p.titulo}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" loading="lazy" />
+      <div class="absolute top-3 left-3 flex gap-2 flex-wrap">
+        <span class="badge ${tipoBadge}">${tipoLabel}</span>
+        ${!p.disponible ? '<span class="badge bg-red-100 text-red-700">Vendida</span>' : ''}
+      </div>
+    </div>
+    <div class="p-5 flex flex-col flex-1">
+      <h3 class="font-semibold text-gray-900 text-sm mb-1 line-clamp-2">${p.titulo}</h3>
+      <p class="text-gray-400 text-xs mb-3 flex-1 line-clamp-2">${p.descripcion}</p>
+      <div class="flex flex-wrap gap-1.5 text-xs mb-4">
+        <span class="tag">📍 ${labelMunicipio(p.municipio)}${zonaTxt}</span>
+        <span class="tag">📐 ${p.metros} m²</span>
+        ${habTxt}
+      </div>
+      <div class="flex items-center justify-between mt-auto">
+        <span class="text-xl font-bold text-primary">${fmt(p.precio)}</span>
+        ${p.disponible
+          ? `<a href="${waLink(waMsg)}" target="_blank"
+               class="bg-[#25D366] hover:bg-green-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+               <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.525 5.848L.057 23.5l5.806-1.524A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.007-1.373l-.36-.213-3.718.976.992-3.63-.233-.373A9.818 9.818 0 1112 21.818z"/></svg>
+               Consultar
+             </a>`
+          : `<span class="text-red-400 text-xs font-semibold">No disponible</span>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────
+function renderizar() {
+  const todas  = getPropiedades();
+  const lista  = filtrar(todas, estado);
+  const grid   = document.getElementById('grid-propiedades');
+  const noRes  = document.getElementById('no-results');
+  const simGrid= document.getElementById('grid-similares');
+  const cnt    = document.getElementById('contador');
+
+  if (lista.length === 0) {
+    grid.innerHTML = '';
+    noRes.classList.remove('hidden');
+    const sug = similares(estado, todas);
+    simGrid.innerHTML = sug.length
+      ? sug.map(p => tarjeta(p, true)).join('')
+      : '<p class="col-span-3 text-gray-400 text-center">Escríbeme directamente y encontramos juntos lo que buscas.</p>';
+    cnt.textContent = '0 propiedades';
+  } else {
+    noRes.classList.add('hidden');
+    simGrid.innerHTML = '';
+    grid.innerHTML = lista.map(p => tarjeta(p)).join('');
+    const disp = lista.filter(p => p.disponible).length;
+    cnt.textContent = `${disp} disponible${disp !== 1 ? 's' : ''} · ${lista.length} en total`;
+  }
+}
+
+// ── INFONAVIT CALCULATOR ─────────────────────────────────────────────────
+function calcularInfonavit() {
+  const salario = parseFloat(document.getElementById('infonav-salario').value);
+  const semanas = parseInt(document.getElementById('infonav-semanas').value);
+  const edad    = parseInt(document.getElementById('infonav-edad').value);
+
+  if (!salario || !semanas || !edad) {
+    alert('Por favor completa los tres campos para calcular tu crédito.');
+    return;
+  }
+
+  const placeholder = document.getElementById('infonav-placeholder');
+  const resultado   = document.getElementById('infonav-resultado');
+  placeholder.style.display = 'none';
+  resultado.classList.add('visible');
+
+  if (semanas < 116) {
+    resultado.innerHTML = `
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
+        <div class="text-5xl mb-3">⚠️</div>
+        <h4 class="font-bold text-amber-800 text-lg mb-2">Aún no tienes derecho a crédito</h4>
+        <p class="text-amber-700 text-sm">Necesitas al menos <strong>116 semanas</strong> cotizadas. Actualmente tienes <strong>${semanas} semanas</strong>. Te faltan <strong>${116 - semanas} semanas</strong> (≈${Math.ceil((116 - semanas) / 52 * 10) / 10} años).</p>
+        <p class="text-amber-600 text-sm mt-3">Puedes empezar a buscar la propiedad ahora y tramitar el crédito cuando llegues al requisito mínimo.</p>
+        <button onclick="abrirModal('modal-cita')" class="mt-4 bg-primary text-white font-semibold px-6 py-2.5 rounded-xl text-sm hover:bg-blue-900 transition">Agendar asesoría gratuita</button>
+      </div>`;
+    return;
+  }
+
+  const tasaMensual = 0.01;
+  const plazoYears  = Math.max(5, Math.min(30, 65 - edad));
+  const plazoMeses  = plazoYears * 12;
+  const pvFactor    = (1 - Math.pow(1 + tasaMensual, -plazoMeses)) / tasaMensual;
+  const pagoMax     = salario * 0.30;
+  const creditoBase = pagoMax * pvFactor;
+  const subcuenta   = (semanas / 26) * salario * 0.05;
+  const total       = Math.round(creditoBase + subcuenta);
+  const enganche    = Math.round(total * 0.10);
+
+  const propiesAccesibles = getPropiedades()
+    .filter(p => p.disponible && p.precio <= total)
+    .slice(0, 3);
+
+  resultado.innerHTML = `
+    <div class="space-y-4">
+      <div class="bg-gradient-to-br from-primary to-blue-900 text-white rounded-2xl p-6">
+        <p class="text-white/70 text-sm mb-1">Tu capacidad de compra estimada</p>
+        <p class="text-4xl font-bold mb-3">${fmt(total)}</p>
+        <div class="grid grid-cols-3 gap-3 text-center text-sm">
+          <div class="bg-white/10 rounded-xl p-3">
+            <p class="text-white/60 text-xs">Mensualidad aprox.</p>
+            <p class="font-bold">${fmt(pagoMax)}/mes</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <p class="text-white/60 text-xs">Plazo</p>
+            <p class="font-bold">${plazoYears} años</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <p class="text-white/60 text-xs">Subcuenta est.</p>
+            <p class="font-bold">${fmt(subcuenta)}</p>
+          </div>
+        </div>
+      </div>
+      ${propiesAccesibles.length > 0 ? `
+        <div>
+          <p class="font-semibold text-gray-700 mb-3 text-sm">🏡 Propiedades que puedes adquirir con tu crédito:</p>
+          <div class="space-y-2">
+            ${propiesAccesibles.map(p => `
+              <div class="flex items-center gap-3 bg-green-50 border border-green-100 rounded-xl p-3">
+                <img src="${p.imagen}" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-gray-800 text-sm truncate">${p.titulo}</p>
+                  <p class="text-xs text-gray-500">${labelMunicipio(p.municipio)} · ${p.metros}m²</p>
+                </div>
+                <span class="text-primary font-bold text-sm whitespace-nowrap">${fmt(p.precio)}</span>
+              </div>`).join('')}
+          </div>
+        </div>` : `
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-700">
+          Con tu crédito de ${fmt(total)} puedo ayudarte a encontrar la propiedad ideal. Tengo opciones que se ajustan a tu capacidad.
+        </div>`}
+      <button onclick="abrirModal('modal-cita')" class="w-full bg-accent hover:bg-yellow-600 text-white font-bold py-3 rounded-xl transition text-sm flex items-center justify-center gap-2">
+        📅 Agendar cita con el agente
+      </button>
+    </div>`;
+}
+
+// ── MODAL CITA ───────────────────────────────────────────────────────────
+function poblarSelectPropiedades() {
+  const sel = document.getElementById('cita-propiedad');
+  getPropiedades()
+    .filter(p => p.disponible)
+    .forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.titulo;
+      opt.textContent = p.titulo;
+      sel.appendChild(opt);
+    });
+}
+
+function abrirModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function cerrarModalSiOverlay(e, id) {
+  if (e.target === document.getElementById(id)) cerrarModal(id);
+}
+
+function enviarCita() {
+  const nombre    = document.getElementById('cita-nombre').value.trim();
+  const tel       = document.getElementById('cita-tel').value.trim();
+  const fecha     = document.getElementById('cita-fecha').value;
+  const hora      = document.getElementById('cita-hora').value;
+  const propiedad = document.getElementById('cita-propiedad').value;
+  const comentarios = document.getElementById('cita-comentarios').value.trim();
+
+  if (!nombre || !tel || !fecha || !hora) {
+    alert('Por favor completa todos los campos obligatorios (*)');
+    return;
+  }
+
+  const fechaFmt = new Date(fecha + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  let msg = `Hola ${CONFIG.agente} 👋, quiero agendar una cita.\n\n`;
+  msg += `📋 *Mis datos:*\n`;
+  msg += `• Nombre: ${nombre}\n`;
+  msg += `• Teléfono: ${tel}\n`;
+  msg += `• Fecha preferida: ${fechaFmt}\n`;
+  msg += `• Hora: ${hora}\n`;
+  msg += `• Propiedad: ${propiedad}\n`;
+  if (comentarios) msg += `• Comentarios: ${comentarios}\n`;
+  msg += `\nQuedo en espera de tu confirmación. ¡Gracias!`;
+
+  cerrarModal('modal-cita');
+  window.open(waLink(msg), '_blank');
+}
+
+// ── BUSCADOR HERO ────────────────────────────────────────────────────────
+function buscarDesdeHero() {
+  const tipo     = document.getElementById('hero-tipo').value;
+  const municipio= document.getElementById('hero-municipio').value;
+  const precio   = document.getElementById('hero-precio').value;
+
+  estado.tipo      = tipo;
+  estado.municipio = municipio;
+  estado.precio    = precio;
+
+  document.getElementById('filtro-municipio').value = municipio;
+  document.getElementById('filtro-precio').value    = precio;
+  onMunicipioChange();
+  setTipo(tipo);
+
+  document.getElementById('grid-propiedades').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── URL PARAMS (viene del asistente IA) ──────────────────────────────────
+function leerURLParams() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('tipo'))      estado.tipo      = p.get('tipo');
+  if (p.get('municipio')) { estado.municipio = p.get('municipio'); document.getElementById('filtro-municipio').value = estado.municipio; }
+  if (p.get('zona'))      { estado.zona      = p.get('zona');      document.getElementById('filtro-zona').value      = estado.zona; }
+  if (p.get('precio_max')){ estado.precio    = p.get('precio_max'); document.getElementById('filtro-precio').value   = estado.precio; }
+  onMunicipioChange();
+  setTipo(estado.tipo);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+poblarSelectMunicipios();
+initWALinks();
+poblarSelectPropiedades();
+leerURLParams();
+renderizar();
+</script>
+</body>
+</html>
